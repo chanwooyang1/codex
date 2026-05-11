@@ -494,6 +494,7 @@ fn normalize_key_name(key: &str, original: &str) -> Result<String, String> {
             | "page-up"
             | "page-down"
             | "space"
+            | "minus"
     ) {
         return Ok(alias.to_string());
     }
@@ -508,7 +509,7 @@ fn normalize_key_name(key: &str, original: &str) -> Result<String, String> {
     Err(format!(
         "unknown key `{key}` in keybinding `{original}`. \
 Use a printable character (for example `a`), function keys (`f1`-`f12`), \
-or one of: enter, tab, backspace, esc, delete, arrows, home/end, page-up/page-down, space.\n\
+or one of: enter, tab, backspace, esc, delete, arrows, home/end, page-up/page-down, space, minus.\n\
 See the Codex keymap documentation for supported actions and examples."
     ))
 }
@@ -577,6 +578,16 @@ mod tests {
         let toml_input = r#"
             [global]
             open_transcript = "ctrl-s"
+        "#;
+        let keymap: TuiKeymap = toml::from_str(toml_input).expect("valid config");
+        assert!(keymap.global.open_transcript.is_some());
+    }
+
+    #[test]
+    fn minus_keybinding_saved_by_tui_is_accepted() {
+        let toml_input = r#"
+            [global]
+            open_transcript = "minus"
         "#;
         let keymap: TuiKeymap = toml::from_str(toml_input).expect("valid config");
         assert!(keymap.global.open_transcript.is_some());
