@@ -122,6 +122,7 @@ export class Thread {
     let finalResponse: string = "";
     let usage: Usage | null = null;
     let turnFailure: ThreadError | null = null;
+    let streamError: ThreadError | null = null;
     for await (const event of generator) {
       if (event.type === "item.completed") {
         if (event.item.type === "agent_message") {
@@ -130,13 +131,21 @@ export class Thread {
         items.push(event.item);
       } else if (event.type === "turn.completed") {
         usage = event.usage;
+        streamError = null;
       } else if (event.type === "turn.failed") {
         turnFailure = event.error;
         break;
+      } else if (event.type === "error") {
+        // `codex exec` also emits `error` for failures it goes on to retry, so
+        // this only fails the turn if no `turn.completed` follows.
+        streamError = event;
       }
     }
     if (turnFailure) {
       throw new Error(turnFailure.message);
+    }
+    if (streamError) {
+      throw new Error(streamError.message);
     }
     return { items, finalResponse, usage };
   }
